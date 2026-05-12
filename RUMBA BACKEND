@@ -1,0 +1,460 @@
+# RUMBA — Entornos y estructura lista para GitHub
+
+## Estructura recomendada del repositorio
+
+```bash
+RUMBA/
+│
+├── apps/
+│   ├── mobile/                 # App mobile (React Native / Expo)
+│   ├── web/                    # Landing + dashboard
+│   └── admin/                  # Panel administrativo
+│
+├── backend/
+│   ├── api/                    # API principal
+│   ├── ai-engine/              # Motor IA y automatizaciones
+│   ├── notifications/          # Push notifications + email + WhatsApp
+│   └── realtime/               # Websockets / live tracking
+│
+├── infrastructure/
+│   ├── docker/
+│   ├── nginx/
+│   ├── terraform/
+│   └── monitoring/
+│
+├── shared/
+│   ├── ui/
+│   ├── types/
+│   └── utils/
+│
+├── docs/
+│   ├── architecture/
+│   ├── api/
+│   └── branding/
+│
+├── .github/
+│   ├── workflows/
+│   │   ├── deploy-dev.yml
+│   │   ├── deploy-staging.yml
+│   │   ├── deploy-production.yml
+│   │   └── test.yml
+│   │
+│   └── ISSUE_TEMPLATE/
+│
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── README.md
+└── package.json
+```
+
+---
+
+# Entornos recomendados
+
+## 1. Development (DEV)
+
+Entorno interno para desarrollo diario.
+
+### Variables
+
+```env
+NODE_ENV=development
+APP_ENV=dev
+API_URL=https://dev-api.rumba.app
+WEB_URL=https://dev.rumba.app
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=rumba_dev
+DB_USER=postgres
+DB_PASSWORD=password
+JWT_SECRET=dev_secret_key
+OPENAI_API_KEY=
+FIREBASE_PROJECT_ID=rumba-dev
+AWS_BUCKET=rumba-dev-assets
+REDIS_URL=redis://localhost:6379
+```
+
+### Objetivo
+
+* Desarrollo rápido
+* Testing local
+* Integración de nuevas features
+* QA interno
+
+---
+
+# 2. Staging
+
+Entorno espejo de producción.
+
+### Variables
+
+```env
+NODE_ENV=staging
+APP_ENV=staging
+API_URL=https://staging-api.rumba.app
+WEB_URL=https://staging.rumba.app
+DB_HOST=staging-db
+DB_PORT=5432
+DB_NAME=rumba_staging
+DB_USER=rumba
+DB_PASSWORD=secure_password
+JWT_SECRET=staging_secret
+OPENAI_API_KEY=
+FIREBASE_PROJECT_ID=rumba-staging
+AWS_BUCKET=rumba-staging-assets
+REDIS_URL=redis://staging-redis:6379
+```
+
+### Objetivo
+
+* Testeo real previo a producción
+* QA automatizado
+* Testing con inversores/clientes
+* Validación IA y automatizaciones
+
+---
+
+# 3. Production
+
+Entorno productivo oficial.
+
+### Variables
+
+```env
+NODE_ENV=production
+APP_ENV=production
+API_URL=https://api.rumba.app
+WEB_URL=https://rumba.app
+DB_HOST=prod-db
+DB_PORT=5432
+DB_NAME=rumba_prod
+DB_USER=rumba_prod
+DB_PASSWORD=ultra_secure_password
+JWT_SECRET=production_secret
+OPENAI_API_KEY=
+FIREBASE_PROJECT_ID=rumba-prod
+AWS_BUCKET=rumba-prod-assets
+REDIS_URL=redis://prod-redis:6379
+```
+
+### Objetivo
+
+* Usuarios reales
+* Escalabilidad
+* Monitoreo
+* Infraestructura estable
+
+---
+
+# Archivo .gitignore recomendado
+
+```gitignore
+node_modules
+.env
+.env.local
+.env.dev
+.env.staging
+.env.production
+.DS_Store
+coverage
+build
+.next
+dist
+expo-env.d.ts
+*.log
+```
+
+---
+
+# Archivo .env.example
+
+```env
+NODE_ENV=
+APP_ENV=
+API_URL=
+WEB_URL=
+DB_HOST=
+DB_PORT=
+DB_NAME=
+DB_USER=
+DB_PASSWORD=
+JWT_SECRET=
+OPENAI_API_KEY=
+FIREBASE_PROJECT_ID=
+AWS_BUCKET=
+REDIS_URL=
+```
+
+---
+
+# README inicial para GitHub
+
+````md
+# RUMBA
+
+RUMBA es una plataforma inteligente enfocada en experiencias, automatización y conectividad en tiempo real.
+
+## Stack
+
+- React Native / Expo
+- Next.js
+- Node.js
+- PostgreSQL
+- Redis
+- Docker
+- AWS
+- OpenAI
+- Firebase
+
+## Instalación
+
+```bash
+npm install
+````
+
+## Ejecutar desarrollo
+
+```bash
+npm run dev
+```
+
+## Build
+
+```bash
+npm run build
+```
+
+## Deploy
+
+CI/CD automático vía GitHub Actions.
+
+````
+
+---
+
+# GitHub Actions — DEV
+
+`.github/workflows/deploy-dev.yml`
+
+```yaml
+name: Deploy DEV
+
+on:
+  push:
+    branches:
+      - develop
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+
+      - name: Install
+        run: npm install
+
+      - name: Tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+      - name: Deploy DEV
+        run: echo "Deploying DEV"
+````
+
+---
+
+# GitHub Actions — STAGING
+
+`.github/workflows/deploy-staging.yml`
+
+```yaml
+name: Deploy STAGING
+
+on:
+  push:
+    branches:
+      - staging
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 20
+
+      - run: npm install
+      - run: npm run build
+
+      - name: Deploy STAGING
+        run: echo "Deploying STAGING"
+```
+
+---
+
+# GitHub Actions — PRODUCTION
+
+`.github/workflows/deploy-production.yml`
+
+```yaml
+name: Deploy Production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 20
+
+      - run: npm install
+      - run: npm run build
+
+      - name: Deploy Production
+        run: echo "Deploying Production"
+```
+
+---
+
+# Secrets recomendados en GitHub
+
+Ir a:
+
+`Settings → Secrets and variables → Actions`
+
+Crear:
+
+```text
+OPENAI_API_KEY
+AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY
+DATABASE_URL
+JWT_SECRET
+FIREBASE_SERVICE_ACCOUNT
+REDIS_URL
+SENTRY_DSN
+```
+
+---
+
+# Branching Strategy
+
+```text
+main        → producción
+staging     → pre producción
+develop     → desarrollo
+feature/*   → nuevas funcionalidades
+hotfix/*    → fixes urgentes
+```
+
+---
+
+# Docker Compose Base
+
+```yaml
+version: '3.8'
+
+services:
+  api:
+    build: ./backend/api
+    ports:
+      - '4000:4000'
+    env_file:
+      - .env
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: rumba
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - '5432:5432'
+
+  redis:
+    image: redis:7
+    ports:
+      - '6379:6379'
+```
+
+---
+
+# Infraestructura recomendada
+
+## Frontend
+
+* Vercel
+* Cloudflare
+
+## Backend
+
+* AWS ECS
+* Railway
+* Render
+* Fly.io
+
+## Database
+
+* PostgreSQL
+* Supabase
+* Neon
+
+## Storage
+
+* AWS S3
+* Cloudflare R2
+
+## Realtime
+
+* Socket.io
+* Firebase
+* Pusher
+
+---
+
+# Arquitectura conceptual RUMBA
+
+RUMBA debe pensarse como una plataforma modular basada en:
+
+* Live infrastructure
+* IA contextual
+* Automatización de experiencias
+* Recomendaciones inteligentes
+* Escalabilidad cloud-native
+* Sistema event-driven
+* Tiempo real
+* Data orchestration
+
+La estructura está preparada para crecer hacia:
+
+* Matchmaking inteligente
+* Social graph
+* Recomendaciones IA
+* Tracking live
+* Integraciones con mapas
+* Pagos
+* Rewards
+* Identidad digital
+* Analítica predictiva
